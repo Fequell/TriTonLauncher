@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('winter', {
   installer: () => ipcRenderer.invoke('run-installer'),
   refresh: () => ipcRenderer.invoke('refresh'),
   folder: () => ipcRenderer.invoke('open-folder'),
+  modsFolder: () => ipcRenderer.invoke('open-mods-folder'),
   pickJava: () => ipcRenderer.invoke('pick-java'),
   onProgress: cb => ipcRenderer.on('progress', (_,v)=>cb(v)),
   onLog: cb => ipcRenderer.on('log', (_,v)=>cb(v)),
