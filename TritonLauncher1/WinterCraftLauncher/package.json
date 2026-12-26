@@ -1,0 +1,39 @@
+{
+  "name": "triton-launcher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TriTonLauncher — purple anime Minecraft launcher with animated winter scene",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "minecraft-launcher-core": "3.18.2"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "ru.triton.launcher",
+    "productName": "TriTonLauncher",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "artifactName": "TriTonLauncher-Setup.${ext}"
+  }
+}
