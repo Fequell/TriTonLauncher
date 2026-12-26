@@ -61,7 +61,7 @@ $('openfolder').onclick=()=>window.winter.folder();
 $('install1165').onclick=()=>{const p=selectedProfile();if(p.kind!=='vanilla'){status('Выбери Vanilla для автоматической загрузки.');return;}status('Нажми «Играть»: лаунчер скачает недостающие файлы и запустит Minecraft '+p.base+'.');$('play').focus()};
 $('settings').onclick=()=>status('Настройки: ник, RAM и папка игры доступны на главной.');
 $('profiles').onclick=()=>status('Профили загружаются из папки versions.');
-$('mods').onclick=()=>status('Моды размещаются в папке mods внутри папки игры.');
+$('mods').onclick=async()=>{try{const result=await window.winter.modsFolder();status('Открыта папка модов: '+result.path)}catch(e){status('Не удалось открыть папку модов');log(e.message)}};
 $('min').onclick=()=>{};$('close').onclick=()=>window.close();
 window.winter.onProgress(p=>{$('progress').textContent=p?.type||p?.task||'Загрузка файлов...'});
 window.winter.onLog(log);window.winter.onClosed(c=>{status('Игра закрыта (код '+c+')');$('progress').textContent=''});
