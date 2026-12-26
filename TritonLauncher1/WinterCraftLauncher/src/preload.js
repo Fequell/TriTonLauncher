@@ -1,7 +1,7 @@
-
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('winter', {
   state: () => ipcRenderer.invoke('get-state'),
+  saveUsername: value => ipcRenderer.invoke('save-username', value),
   launch: data => ipcRenderer.invoke('launch-game', data),
   installer: () => ipcRenderer.invoke('run-installer'),
   refresh: () => ipcRenderer.invoke('refresh'),
