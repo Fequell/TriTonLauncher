@@ -9,6 +9,7 @@ const { Client } = require('minecraft-launcher-core');
 let win;
 const gameRoot = path.join(app.getPath('appData'), '.wintercraft', 'minecraft');
 const versionsDir = path.join(gameRoot, 'versions');
+const modsDir = path.join(gameRoot, 'mods');
 const settingsFile = path.join(app.getPath('userData'), 'settings.json');
 
 function readSettings() {
@@ -121,6 +122,7 @@ ipcMain.handle('refresh', async () => {
   return installed;
 });
 ipcMain.handle('open-folder', async () => { fs.mkdirSync(gameRoot,{recursive:true}); await shell.openPath(gameRoot); });
+ipcMain.handle('open-mods-folder', async () => { fs.mkdirSync(modsDir,{recursive:true}); const error = await shell.openPath(modsDir); if (error) throw new Error(error); return { ok:true, path:modsDir }; });
 ipcMain.handle('pick-java', async () => {
   const r = await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:'Java',extensions:['exe']}]});
   return r.canceled ? null : r.filePaths[0];
