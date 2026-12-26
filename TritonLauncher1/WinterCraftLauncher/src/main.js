@@ -1,4 +1,3 @@
-
 const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -10,7 +9,23 @@ const { Client } = require('minecraft-launcher-core');
 let win;
 const gameRoot = path.join(app.getPath('appData'), '.wintercraft', 'minecraft');
 const versionsDir = path.join(gameRoot, 'versions');
+const settingsFile = path.join(app.getPath('userData'), 'settings.json');
 
+function readSettings() {
+  try {
+    const value = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+    return value && typeof value === 'object' ? value : {};
+  } catch {
+    return {};
+  }
+}
+function saveSettings(patch) {
+  const current = readSettings();
+  const next = { ...current, ...patch };
+  fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
+  fs.writeFileSync(settingsFile, JSON.stringify(next, null, 2), 'utf8');
+  return next;
+}
 function offlineUuid(name) {
   const hex = crypto.createHash('md5').update('OfflinePlayer:' + name).digest('hex').split('');
   hex[12] = '3';
@@ -43,7 +58,16 @@ ipcMain.handle('get-state', async () => {
     if (!r.ok) throw new Error('manifest unavailable');
     const m = await r.json(); latest = m.latest.release;
   } catch {}
-  return { installed, latest, gameRoot, java: process.env.JAVA_HOME || 'Java будет найдена через PATH' };
+  const settings = readSettings();
+  return { installed, latest, gameRoot, username: settings.username || 'WinterPlayer', java: process.env.JAVA_HOME || 'Java будет найдена через PATH' };
+});
+ipcMain.handle('save-username', async (_event, value) => {
+  const username = String(value || '').trim();
+  if (username && !/^[A-Za-z0-9_]{3,16}$/.test(username)) {
+    throw new Error('Ник должен содержать 3–16 латинских букв, цифр или _.');
+  }
+  saveSettings({ username: username || 'WinterPlayer' });
+  return { ok: true, username: username || 'WinterPlayer' };
 });
 
 function offlineAuth(name) {
@@ -54,6 +78,7 @@ function offlineAuth(name) {
 ipcMain.handle('launch-game', async (event, data) => {
   const name = String(data.username || 'WinterPlayer').trim();
   if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) throw new Error('Ник должен содержать 3–16 латинских букв, цифр или _.');
+  saveSettings({ username: name });
   const profile = String(data.profile || '').trim();
   const baseVersion = String(data.baseVersion || '');
   const kind = String(data.kind || 'vanilla');
