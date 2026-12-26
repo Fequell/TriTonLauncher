@@ -1,4 +1,3 @@
-
 const $=id=>document.getElementById(id);
 function status(s){$('status').textContent=s}
 function log(s){$('log').textContent=String(s).slice(-700)}
@@ -13,6 +12,15 @@ const catalog = [
  {id:'latest-forge', label:'Minecraft — Latest release (Forge)', base:'latest', kind:'forge'},
  {id:'latest-optifine', label:'Minecraft — Latest release (OptiFine)', base:'latest', kind:'optifine'}
 ];
+let usernameSaveTimer;
+function saveUsername(){
+ const value=$('username').value.trim();
+ clearTimeout(usernameSaveTimer);
+ usernameSaveTimer=setTimeout(async()=>{
+  try{await window.winter.saveUsername(value)}catch(e){status(e.message)}
+ },250);
+}
+$('username').addEventListener('input', saveUsername);
 function setProfiles(list){
  const sel=$('profile'), old=sel.value; sel.innerHTML='';
  for(const item of catalog){
@@ -31,11 +39,14 @@ function selectedProfile(){
  return {...item, base:item.base==='latest'?(window.winterState?.latest||''):item.base};
 }
 async function refresh(){
- try{const s=await window.winter.state();window.winterState=s;$('latest').textContent=s.latest;$('progress').textContent='';setProfiles(s.installed);status('Папка игры: '+s.gameRoot)}
+ try{const s=await window.winter.state();window.winterState=s;$('latest').textContent=s.latest;$('progress').textContent='';$('username').value=s.username||'WinterPlayer';setProfiles(s.installed);status('Папка игры: '+s.gameRoot)}
  catch(e){status('Ошибка чтения папки игры');log(e.message)}
 }
 $('play').onclick=async()=>{
  try{
+  clearTimeout(usernameSaveTimer);
+  const saved=await window.winter.saveUsername($('username').value);
+  $('username').value=saved.username;
   const p=selectedProfile();
   if(p.kind!=='vanilla') throw new Error('Forge/OptiFine пока нельзя установить автоматически в этой сборке. Используй официальный .jar установщик, затем обнови список профилей.');
   status('Запуск и проверка файлов Minecraft...');
