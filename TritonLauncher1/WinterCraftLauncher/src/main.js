@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -11,6 +11,56 @@ const gameRoot = path.join(app.getPath('appData'), '.wintercraft', 'minecraft');
 const versionsDir = path.join(gameRoot, 'versions');
 const modsDir = path.join(gameRoot, 'mods');
 const settingsFile = path.join(app.getPath('userData'), 'settings.json');
+const authConfigFile = path.join(app.getPath('userData'), 'auth-config.json');
+const authSessionFile = path.join(app.getPath('userData'), 'auth-session.bin');
+
+function readAuthConfig() {
+  try { return JSON.parse(fs.readFileSync(authConfigFile, 'utf8')); }
+  catch {
+    fs.mkdirSync(path.dirname(authConfigFile), { recursive: true });
+    fs.writeFileSync(authConfigFile, JSON.stringify({ url: 'https://YOUR-PROJECT.supabase.co', anonKey: 'YOUR_SUPABASE_ANON_KEY' }, null, 2));
+    return { url: '', anonKey: '' };
+  }
+}
+function authConfigReady() {
+  const c = readAuthConfig();
+  return /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(String(c.url || '').trim()) && String(c.anonKey || '').length > 20 && !String(c.anonKey).includes('YOUR_');
+}
+function readAuthSession() {
+  try {
+    if (!safeStorage.isEncryptionAvailable()) return null;
+    const raw = safeStorage.decryptString(fs.readFileSync(authSessionFile));
+    return JSON.parse(raw);
+  } catch { return null; }
+}
+function writeAuthSession(session) {
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('Защищённое хранилище Windows недоступно.');
+  fs.mkdirSync(path.dirname(authSessionFile), { recursive: true });
+  fs.writeFileSync(authSessionFile, safeStorage.encryptString(JSON.stringify(session)));
+}
+async function supabaseRequest(pathname, body, accessToken) {
+  if (!authConfigReady()) throw new Error('Сначала настрой Supabase: открой файл auth-config.json в папке данных TriTonLauncher.');
+  const config = readAuthConfig();
+  const response = await fetch(config.url.replace(/\\/$/, '') + '/auth/v1/' + pathname, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', apikey: config.anonKey, ...(accessToken ? { Authorization: 'Bearer ' + accessToken } : {}) },
+    body: JSON.stringify(body || {})
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.msg || result.message || result.error_description || result.error || 'Ошибка сервиса аккаунтов (' + response.status + ').');
+  return result;
+}
+async function currentAuthUser() {
+  const session = readAuthSession();
+  if (!session) return null;
+  if (session.expires_at && Date.now() > session.expires_at - 60000 && session.refresh_token) {
+    try {
+      const refreshed = await supabaseRequest('token?grant_type=refresh_token', { refresh_token: session.refresh_token });
+      writeAuthSession({ ...refreshed, expires_at: Date.now() + (Number(refreshed.expires_in || 3600) * 1000) });
+      return refreshed.user || session.user;
+    } catch { return null; }
+  }
+  return session.user || null;
+}
 
 function readSettings() {
   try {
@@ -49,6 +99,32 @@ function createWindow() {
 app.whenReady().then(createWindow);
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
+ipcMain.handle('account-state', async () => ({ configured: authConfigReady(), user: await currentAuthUser(), configPath: authConfigFile }));
+ipcMain.handle('account-register', async (_event, data) => {
+  const email = String(data.email || '').trim().toLowerCase();
+  const password = String(data.password || '');
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('Введи корректную электронную почту.');
+  if (password.length < 8) throw new Error('Пароль должен содержать не менее 8 символов.');
+  const result = await supabaseRequest('signup', { email, password });
+  return { ok: true, needsEmailConfirmation: !result.session, message: result.session ? 'Аккаунт создан. Ты вошёл в TriTon.' : 'Проверь почту и подтверди регистрацию, затем войди.' , user: result.user ? { email: result.user.email } : null };
+});
+ipcMain.handle('account-login', async (_event, data) => {
+  const email = String(data.email || '').trim().toLowerCase();
+  const password = String(data.password || '');
+  if (!email || !password) throw new Error('Введи почту и пароль.');
+  const result = await supabaseRequest('token?grant_type=password', { email, password });
+  if (!result.access_token || !result.user) throw new Error('Не удалось получить сессию аккаунта.');
+  writeAuthSession({ ...result, expires_at: Date.now() + (Number(result.expires_in || 3600) * 1000) });
+  return { ok: true, user: { email: result.user.email } };
+});
+ipcMain.handle('account-logout', async () => {
+  const session = readAuthSession();
+  if (session?.access_token && authConfigReady()) {
+    try { await supabaseRequest('logout', {}, session.access_token); } catch {}
+  }
+  try { fs.rmSync(authSessionFile, { force: true }); } catch {}
+  return { ok: true };
+});
 ipcMain.handle('get-state', async () => {
   fs.mkdirSync(versionsDir, {recursive:true});
   let installed = [];
