@@ -75,3 +75,39 @@ refresh();
  function frame(){ctx.clearRect(0,0,w,h);for(const f of flakes){f.y+=f.v;f.x+=f.dr;if(f.y>h+5){f.y=-5;f.x=Math.random()*w}if(f.x>w+5)f.x=-5;if(f.x<-5)f.x=w+5;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle=`rgba(235,220,255,${f.a})`;ctx.fill()}requestAnimationFrame(frame)}
  window.addEventListener('resize',resize);resize();frame();
 })();
+
+
+// TriTon account panel: credentials stay in the main process.
+function showAccountPanel(){ $('accountPanel').classList.add('visible'); $('accountPanel').setAttribute('aria-hidden','false'); }
+function hideAccountPanel(){ $('accountPanel').classList.remove('visible'); $('accountPanel').setAttribute('aria-hidden','true'); }
+async function updateAccountState(){
+ try {
+  const s=await window.winter.accountState();
+  $('accountStatus').textContent = !s.configured ? 'Сервис аккаунтов ещё не настроен.' : s.user ? 'Вход выполнен: '+s.user.email : 'Ты не вошёл в аккаунт TriTon.';
+  $('accountConfigHint').textContent = !s.configured ? 'Нужен проект Supabase. Файл настроек: '+s.configPath : '';
+  $('accountLogout').hidden = !s.user;
+  $('accountSubmit').hidden = !!s.user;
+  $('accountEmail').disabled = !!s.user; $('accountPassword').disabled = !!s.user;
+ } catch(e){ $('accountStatus').textContent=e.message; }
+}
+$('account').onclick=()=>{showAccountPanel();updateAccountState()};
+$('accountClose').onclick=hideAccountPanel;
+$('accountMode').onclick=()=>{const reg=$('accountMode').dataset.mode!=='register';$('accountMode').dataset.mode=reg?'register':'login';$('accountMode').textContent=reg?'Уже есть аккаунт? Войти':'Нет аккаунта? Зарегистрироваться';$('accountSubmit').textContent=reg?'Зарегистрироваться':'Войти';$('accountPassword').autocomplete=reg?'new-password':'current-password';};
+$('accountSubmit').onclick=async()=>{
+ const email=$('accountEmail').value.trim(), password=$('accountPassword').value;
+ try {
+  $('accountSubmit').disabled=true;
+  if($('accountMode').dataset.mode==='register'){
+   const result=await window.winter.accountRegister({email,password});
+   $('accountStatus').textContent=result.message;
+   if(result.user){$('accountEmail').value=result.user.email;$('accountPassword').value='';}
+  } else {
+   const result=await window.winter.accountLogin({email,password});
+   $('accountPassword').value='';$('accountStatus').textContent='Вход выполнен: '+result.user.email;
+   await updateAccountState();hideAccountPanel();status('Аккаунт TriTon подключён');
+  }
+ } catch(e){$('accountStatus').textContent=e.message;}
+ finally{$('accountSubmit').disabled=false;}
+};
+$('accountLogout').onclick=async()=>{try{await window.winter.accountLogout();await updateAccountState();status('Выход из аккаунта выполнен');}catch(e){$('accountStatus').textContent=e.message;}};
+updateAccountState();
