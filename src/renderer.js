@@ -151,7 +151,7 @@ $('friendSearchForm').addEventListener('submit',async event=>{
   resultBox.append(label,add);
  }catch(e){resultBox.textContent=e.message;}
 });
-\n$('serversNav').onclick=()=>{
+$('serversNav').onclick=()=>{
  $('serversPanel').scrollIntoView({behavior:'smooth',block:'start'});
  status('Управление серверами');
 };
