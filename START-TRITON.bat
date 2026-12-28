@@ -33,7 +33,7 @@ if errorlevel 1 (
 
 if not exist "%APP_DIR%node_modules\electron\dist\electron.exe" (
   echo Installing launcher components for the first run...
-  call npm install
+  call npm install --include=dev
   if errorlevel 1 (
     echo [ERROR] Dependency installation failed.
     pause
