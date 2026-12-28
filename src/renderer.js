@@ -64,9 +64,95 @@ $('install1165').onclick=()=>{const p=selectedProfile();if(p.kind!=='vanilla'){s
 $('settings').onclick=()=>status('Настройки: ник, RAM и папка игры доступны на главной.');
 $('profiles').onclick=()=>status('Профили загружаются из папки versions.');
 $('mods').onclick=async()=>{try{const result=await window.winter.modsFolder();status('Открыта папка модов: '+result.path)}catch(e){status('Не удалось открыть папку модов');log(e.message)}};
-$('friends').onclick=()=>status('Раздел «Друзья» добавлен. Система друзей пока не подключена.');
+$('friends').onclick=()=>{
+ $('friendsView').hidden=false;
+ $('main')?.classList.add('friends-open');
+ document.querySelector('main').classList.add('friends-open');
+ loadFriends();
+};
+$('friendsBack').onclick=()=>{
+ document.querySelector('main').classList.remove('friends-open');
+ $('friendsView').hidden=true;
+};
 
-$('serversNav').onclick=()=>{
+
+function friendEmpty(container, message){
+ container.replaceChildren();
+ const p=document.createElement('p');p.className='friendEmpty';p.textContent=message;container.appendChild(p);
+}
+function friendItem(name,id){
+ const row=document.createElement('div');row.className='friendItem';
+ const avatar=document.createElement('div');avatar.className='friendAvatar';avatar.textContent='♧';
+ const info=document.createElement('div');info.className='friendItemInfo';
+ const title=document.createElement('strong');title.textContent=name||'Игрок';
+ const sub=document.createElement('small');sub.textContent='ID: '+id;
+ info.append(title,sub);row.append(avatar,info);return {row,info};
+}
+async function loadFriends(){
+ $('friendsStatus').textContent='Загружаю профиль и списки...';
+ try{
+  const profile=await window.winter.friendsMyProfile();
+  if(!profile){
+   $('myFriendId').textContent='Нет ID';
+   $('myFriendName').textContent='Профиль не найден. Проверь настройку базы Supabase.';
+   friendEmpty($('friendRequests'),'Заявки появятся здесь.');
+   friendEmpty($('friendsList'),'Список друзей пуст.');
+   $('friendsStatus').textContent='Профиль TriTon не найден. Убедись, что SQL-файл supabase/friends.sql выполнен в Supabase.';
+   return;
+  }
+  $('myFriendId').textContent=profile.friend_id;
+  $('myFriendName').textContent=profile.display_name||'Профиль TriTon';
+  const [requests,friends]=await Promise.all([window.winter.friendsRequests(),window.winter.friendsList()]);
+  const reqBox=$('friendRequests');reqBox.replaceChildren();
+  if(!requests.length) friendEmpty(reqBox,'Новых заявок пока нет.');
+  for(const request of requests){
+   const item=friendItem(request.display_name,request.friend_id);
+   if(request.direction==='incoming'){
+    const accept=document.createElement('button');accept.className='accept';accept.textContent='Принять';
+    accept.onclick=async()=>{try{await window.winter.friendsRespond({requestId:request.request_id,accept:true});await loadFriends();}catch(e){$('friendsStatus').textContent=e.message;}};
+    const decline=document.createElement('button');decline.textContent='Отклонить';
+    decline.onclick=async()=>{try{await window.winter.friendsRespond({requestId:request.request_id,accept:false});await loadFriends();}catch(e){$('friendsStatus').textContent=e.message;}};
+    item.row.append(accept,decline);
+   }else{
+    const pending=document.createElement('small');pending.textContent='Ожидает ответа';item.row.append(pending);
+   }
+   reqBox.appendChild(item.row);
+  }
+  const friendsBox=$('friendsList');friendsBox.replaceChildren();
+  if(!friends.length) friendEmpty(friendsBox,'Пока никого нет. Найди друга по ID!');
+  for(const friend of friends){
+   const item=friendItem(friend.display_name,friend.friend_id);
+   const remove=document.createElement('button');remove.textContent='Удалить';
+   remove.onclick=async()=>{try{await window.winter.friendsRemove(friend.friend_id);await loadFriends();}catch(e){$('friendsStatus').textContent=e.message;}};
+   item.row.appendChild(remove);friendsBox.appendChild(item.row);
+  }
+  $('friendsStatus').textContent='Система друзей подключена.';
+ }catch(e){
+  $('friendsStatus').textContent=e.message+' Если SQL ещё не настроен, выполни supabase/friends.sql в Supabase SQL Editor.';
+ }
+}
+$('copyFriendId').onclick=async()=>{
+ const id=$('myFriendId').textContent;
+ if(!/^\\d{8}$/.test(id)){ $('friendsStatus').textContent='Сначала войди в аккаунт и загрузи свой ID.';return; }
+ try{await navigator.clipboard.writeText(id);$('friendsStatus').textContent='Твой ID скопирован.';}
+ catch{$('friendsStatus').textContent='Не удалось скопировать. Выдели ID мышью и нажми Ctrl+C.';}
+};
+$('friendSearchForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const id=$('friendIdInput').value.trim();
+ const resultBox=$('friendSearchResult');
+ resultBox.textContent='Ищу игрока...';
+ try{
+  const found=await window.winter.friendsFindUser(id);
+  resultBox.replaceChildren();
+  if(!found){resultBox.textContent='Игрок с таким ID не найден.';return;}
+  const label=document.createElement('span');label.textContent=found.display_name+' · ID '+found.friend_id+' ';
+  const add=document.createElement('button');add.className='serverConnect';add.textContent='＋ Отправить заявку';
+  add.onclick=async()=>{try{const result=await window.winter.friendsSendRequest(found.friend_id);$('friendsStatus').textContent=typeof result==='string'?result:'Заявка отправлена.';add.disabled=true;add.textContent='Заявка отправлена';await loadFriends();}catch(e){$('friendsStatus').textContent=e.message;}};
+  resultBox.append(label,add);
+ }catch(e){resultBox.textContent=e.message;}
+});
+\n$('serversNav').onclick=()=>{
  $('serversPanel').scrollIntoView({behavior:'smooth',block:'start'});
  status('Управление серверами');
 };
