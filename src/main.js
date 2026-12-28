@@ -38,6 +38,12 @@ function writeAuthSession(session) {
   fs.mkdirSync(path.dirname(authSessionFile), { recursive: true });
   fs.writeFileSync(authSessionFile, safeStorage.encryptString(JSON.stringify(session)));
 }
+function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
 async function supabaseRequest(pathname, body, accessToken) {
   if (!authConfigReady()) throw new Error('Сначала настрой Supabase: открой файл auth-config.json в папке данных TriTonLauncher.');
   const config = readAuthConfig();
@@ -218,7 +224,7 @@ ipcMain.handle('get-state', async () => {
   try { installed = fs.readdirSync(versionsDir).filter(x => fs.existsSync(path.join(versionsDir,x,x+'.json'))); } catch {}
   let latest = 'не удалось определить';
   try {
-    const r = await fetch('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json');
+    const r = await fetchWithTimeout('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json', {}, 8000);
     if (!r.ok) throw new Error('manifest unavailable');
     const m = await r.json(); latest = m.latest.release;
   } catch {}
