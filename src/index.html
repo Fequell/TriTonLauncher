@@ -2,23 +2,27 @@
 <html lang="ru"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co;">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>TriTonLauncher</title><link rel="stylesheet" href="style.css"></head>
 <body><canvas id="snow"></canvas>
-<aside><div class="brand">❄ <span>TRITONLAUNCHER</span></div><nav><button class="active">⌂　Главная</button><button id="settings">⚙　Настройки</button><button id="profiles">▣　Профили</button><button id="mods">✣　Моды</button><button id="friends">♧　Друзья</button><button id="serversNav">◎　Серверы</button></nav><button id="account" class="accountSidebar"><span class="accountSidebarIcon">♙</span><span><strong>Аккаунт TriTon</strong><small>Вход и настройки профиля</small></span><span class="accountSidebarArrow">›</span></button></aside>
+<aside><div class="brand">❄ <span>TRITONLAUNCHER</span></div><nav><button class="active">⌂　Главная</button><button id="settings">⚙　Настройки</button><button id="profiles">▣　Профили</button><button id="mods">✣　Моды</button><button id="friends">♧　Друзья</button><button id="serversNav">◎　Сетевая игра</button></nav><button id="account" class="accountSidebar"><span class="accountSidebarIcon">♙</span><span><strong>Аккаунт TriTon</strong><small>Вход и настройки профиля</small></span><span class="accountSidebarArrow">›</span></button></aside>
 <main><section class="hero"><div class="shade"></div><div class="heroText"><div class="tag">✦ ЗИМНЕЕ ОБНОВЛЕНИЕ</div><h1>Время уютного<br><em>Minecraft</em></h1><p>Чай, снег за окном и любимый мир.</p></div><div class="versionBadge">JAVA EDITION <span id="latest">Загрузка...</span></div></section>
 <section class="panel"><div class="sectionHead"><div><small>ТВОЯ ИГРА</small><h2>Выбери профиль</h2></div><button class="ghost" id="refresh">↻ Обновить список</button></div>
 <div class="controls"><div class="field"><label>ИГРОВОЙ ПРОФИЛЬ</label><select id="profile"></select></div><div class="field"><label>НИКНЕЙМ OFFLINE</label><input id="username" maxlength="16" value="WinterPlayer"></div><div class="field ram"><label>ПАМЯТЬ</label><select id="ram"><option value="2G">2Gb</option><option value="4G" selected>4Gb</option><option value="6G">6Gb</option><option value="8G">8Gb</option><option value="12G">12Gb</option><option value="16G">16Gb</option><option value="32G">32Gb</option><option value="64G">64Gb</option></select></div></div>
 <div class="actions"><button class="play" id="play"><span>▶</span> ИГРАТЬ</button><button class="secondary" id="installer">Установить Forge / OptiFine .jar</button></div>
 <div class="status"><i></i><span id="status">Готов к запуску</span><span class="statusRight" id="progress"></span></div></section>
 <section class="bottom"><div class="tile"><b>01</b><div><strong>Установи игру</strong><p>Сначала скачай vanilla-профиль нужной версии.</p><button id="install1165">Подготовить 1.16.5</button></div></div><div class="tile"><b>02</b><div><strong>Добавь модлоадер</strong><p>Запусти официальный установщик Forge или OptiFine.</p><button id="openfolder">Открыть папку игры</button></div></div><div class="tile"><b>03</b><div><strong>Запускай</strong><p>Выбери созданный профиль в списке выше.</p><span class="note">Java 8 для 1.16.5 · Java 21 для новых версий</span></div></div></section>
-<section class="panel serversPanel" id="serversPanel">
-  <div class="sectionHead"><div><small>МУЛЬТИПЛЕЕР</small><h2>Мои серверы</h2></div><span class="serversHint">IP-адрес и порт · LAN и интернет</span></div>
-  <form id="serverForm" class="serverForm">
-    <div class="field"><label>НАЗВАНИЕ</label><input id="serverName" maxlength="40" placeholder="Например, Мой сервер" required></div>
-    <div class="field"><label>IP-АДРЕС ИЛИ ДОМЕН</label><input id="serverHost" maxlength="253" placeholder="192.168.1.10" required></div>
-    <div class="field"><label>ПОРТ</label><input id="serverPort" type="number" min="1" max="65535" value="25565" required></div>
-    <button class="play serverAdd" type="submit">＋ Добавить сервер</button>
-  </form>
-  <div class="serversList" id="serversList"><p class="serversEmpty">Загрузка списка серверов...</p></div>
-  <p class="serversNote">Лаунчер использует offline-профиль: подключение сработает только к серверам, которые разрешают Offline Mode. Для LAN укажи локальный IP компьютера-хоста и порт из Minecraft; оба устройства должны быть в одной локальной сети.</p>
+<section class="serverBrowserView" id="serverBrowserView" hidden>
+  <div class="friendsTop"><div><small>TRITON MULTIPLAYER</small><h2>Сетевая игра</h2><p>Список серверов, проверка доступности и быстрое подключение.</p></div><button class="ghost" id="serversBack">← На главную</button></div>
+  <div class="panel">
+    <div class="sectionHead"><div><small>МОИ СЕРВЕРЫ</small><h2>Список серверов</h2></div><button class="secondary" id="serversRefresh">↻ Проверить все</button></div>
+    <div class="serverSearch"><input id="serverSearch" placeholder="Поиск по названию или адресу"><span id="serverCount">0 серверов</span></div>
+    <form id="serverForm" class="serverForm">
+      <div class="field"><label>НАЗВАНИЕ</label><input id="serverName" maxlength="40" placeholder="Например, Мой сервер" required></div>
+      <div class="field"><label>IP-АДРЕС ИЛИ ДОМЕН</label><input id="serverHost" maxlength="253" placeholder="play.example.net" required></div>
+      <div class="field"><label>ПОРТ</label><input id="serverPort" type="number" min="1" max="65535" value="25565" required></div>
+      <button class="play serverAdd" type="submit">＋ Добавить</button>
+    </form>
+    <div class="serversList" id="serversList"><p class="serversEmpty">Загрузка списка серверов...</p></div>
+    <p class="serversNote">Проверка показывает доступность TCP-порта, а не подтверждает возможность входа. Для игры без Microsoft подходят LAN-миры и серверы, которые сами разрешают офлайн-профили. Серверы с проверкой лицензии потребуют официальную авторизацию.</p>
+  </div>
 </section>
 <div class="log" id="log"></div>
 <section class="friendsView" id="friendsView" hidden>
