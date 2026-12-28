@@ -32,20 +32,34 @@ if errorlevel 1 (
 )
 
 if not exist "%APP_DIR%node_modules\electron\dist\electron.exe" (
-  echo Installing launcher components for the first run...
+  echo Installing launcher components...
   call npm install --include=dev
   if errorlevel 1 (
     echo [ERROR] Dependency installation failed.
     pause
     exit /b 1
   )
+  echo Preparing the Electron runtime...
+  call npm rebuild electron
+  if errorlevel 1 (
+    echo [ERROR] Electron setup failed.
+    pause
+    exit /b 1
+  )
 )
 
 if not exist "%APP_DIR%node_modules\electron\dist\electron.exe" (
-  echo [ERROR] Electron was not installed correctly.
+  echo [ERROR] Electron runtime is still missing.
+  echo Try deleting the node_modules folder and run this file again.
   pause
   exit /b 1
 )
 
-start "" /D "%APP_DIR%" "%APP_DIR%node_modules\electron\dist\electron.exe" .
+echo Starting TriTon Launcher...
+start "" /D "%APP_DIR%" "%APP_DIR%node_modules\electron\dist\electron.exe" "%APP_DIR%"
+if errorlevel 1 (
+  echo [ERROR] Windows could not start Electron.
+  pause
+  exit /b 1
+)
 endlocal
