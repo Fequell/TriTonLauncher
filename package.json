@@ -35,5 +35,9 @@
       "allowToChangeInstallationDirectory": true
     },
     "artifactName": "TriTonLauncher-Setup.${ext}"
+  },
+  "allowScripts": {
+    "electron": true,
+    "electron-winstaller": true
   }
 }
