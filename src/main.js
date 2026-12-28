@@ -54,7 +54,7 @@ async function supabaseRpc(functionName, args = {}) {
   const session = readAuthSession();
   if (!session?.access_token) throw new Error('Сначала войди в аккаунт TriTon.');
   const config = readAuthConfig();
-  const response = await fetch(config.url.replace(/\\/$/, '') + '/rest/v1/rpc/' + encodeURIComponent(functionName), {
+  const response = await fetch(config.url.replace(/\/$/, '') + '/rest/v1/rpc/' + encodeURIComponent(functionName), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: config.anonKey, Authorization: 'Bearer ' + session.access_token },
     body: JSON.stringify(args)
@@ -139,13 +139,13 @@ ipcMain.handle('friends-my-profile', async () => {
 });
 ipcMain.handle('friends-find-user', async (_event, friendId) => {
   const id = String(friendId || '').trim();
-  if (!/^\\d{8}$/.test(id)) throw new Error('ID должен состоять из 8 цифр.');
+  if (!/^\d{8}$/.test(id)) throw new Error('ID должен состоять из 8 цифр.');
   const rows = await supabaseRpc('triton_find_user', { p_friend_id: id });
   return Array.isArray(rows) ? (rows[0] || null) : rows;
 });
 ipcMain.handle('friends-send-request', async (_event, friendId) => {
   const id = String(friendId || '').trim();
-  if (!/^\\d{8}$/.test(id)) throw new Error('ID должен состоять из 8 цифр.');
+  if (!/^\d{8}$/.test(id)) throw new Error('ID должен состоять из 8 цифр.');
   return supabaseRpc('triton_send_friend_request', { p_friend_id: id });
 });
 ipcMain.handle('friends-requests', async () => supabaseRpc('triton_friend_requests'));
@@ -156,7 +156,7 @@ ipcMain.handle('friends-respond', async (_event, data) => {
 });
 ipcMain.handle('friends-remove', async (_event, friendId) => {
   const id = String(friendId || '').trim();
-  if (!/^\\d{8}$/.test(id)) throw new Error('Некорректный ID друга.');
+  if (!/^\d{8}$/.test(id)) throw new Error('Некорректный ID друга.');
   return supabaseRpc('triton_remove_friend', { p_friend_id: id });
 });
 
