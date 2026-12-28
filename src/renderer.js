@@ -72,6 +72,7 @@ $('profiles').onclick=()=>status('Профили загружаются из п�
 $('mods').onclick=async()=>{try{const result=await window.winter.modsFolder();status('Открыта папка модов: '+result.path)}catch(e){status('Не удалось открыть папку модов');log(e.message)}};
 $('friends').onclick=()=>{
  $('friendsView').hidden=false;
+ document.querySelector('main').classList.remove('servers-open');
  document.querySelector('main').classList.add('friends-open');
  loadFriends();
 };
@@ -159,6 +160,7 @@ $('friendSearchForm').addEventListener('submit',async event=>{
 });
 $('serversNav').onclick=()=>{
  $('serverBrowserView').hidden=false;
+ document.querySelector('main').classList.remove('friends-open');
  document.querySelector('main').classList.add('servers-open');
  loadServers();
 };
