@@ -176,6 +176,41 @@ ipcMain.handle('get-state', async () => {
   const settings = readSettings();
   return { installed, latest, gameRoot, username: settings.username || 'WinterPlayer', java: process.env.JAVA_HOME || 'Java будет найдена через PATH' };
 });
+function normalizeServer(input) {
+  const name = String(input.name || '').trim().slice(0, 40);
+  const host = String(input.host || '').trim().replace(/^\[|\]$/g, '').toLowerCase();
+  const port = Number(input.port || 25565);
+  const validHost = host.length <= 253 && (
+    require('net').isIP(host) !== 0 ||
+    host === 'localhost' ||
+    /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*$/i.test(host)
+  );
+  if (!name) throw new Error('Введи название сервера.');
+  if (!validHost) throw new Error('Введи корректный IP-адрес или домен без порта.');
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Порт должен быть числом от 1 до 65535.');
+  return { id: String(input.id || crypto.randomUUID()), name, host, port };
+}
+ipcMain.handle('server-list', async () => {
+  const servers = readSettings().servers;
+  return Array.isArray(servers) ? servers.filter(s => s && s.id && s.name && s.host).map(s => ({ id:String(s.id), name:String(s.name), host:String(s.host), port:Number(s.port) || 25565 })) : [];
+});
+ipcMain.handle('server-add', async (_event, input) => {
+  const server = normalizeServer(input || {});
+  const settings = readSettings();
+  const servers = Array.isArray(settings.servers) ? settings.servers : [];
+  if (servers.some(s => String(s.host).toLowerCase() === server.host && Number(s.port) === server.port)) {
+    throw new Error('Этот адрес уже добавлен.');
+  }
+  saveSettings({ servers: [...servers, server] });
+  return server;
+});
+ipcMain.handle('server-remove', async (_event, id) => {
+  const settings = readSettings();
+  const servers = Array.isArray(settings.servers) ? settings.servers : [];
+  saveSettings({ servers: servers.filter(s => String(s.id) !== String(id)) });
+  return { ok:true };
+});
+
 ipcMain.handle('save-username', async (_event, value) => {
   const username = String(value || '').trim();
   if (username && !/^[A-Za-z0-9_]{3,16}$/.test(username)) {
@@ -203,12 +238,17 @@ ipcMain.handle('launch-game', async (event, data) => {
   }
   fs.mkdirSync(versionsDir, {recursive:true});
   const versionJson = path.join(versionsDir, baseVersion, baseVersion + '.json');
+  let server = null;
+  if (data.server) {
+    server = normalizeServer({ name: data.server.name || 'Server', host: data.server.host, port: data.server.port });
+  }
   const launcher = new Client();
   const opts = {
     authorization: offlineAuth(name),
     root: gameRoot,
     version: { number: baseVersion, type: 'release' },
     memory: { max: data.ram || '4G', min:'1G' },
+    ...(server ? { server: { host: server.host, port: server.port } } : {}),
     overrides: { detached: false }
   };
   launcher.on('progress', p => win?.webContents.send('progress', p));
