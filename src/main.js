@@ -260,6 +260,25 @@ ipcMain.handle('server-add', async (_event, input) => {
   saveSettings({ servers: [...servers, server] });
   return server;
 });
+ipcMain.handle('server-check', async (_event, input) => {
+  const server = await resolveMinecraftServer(normalizeServer(input || {}));
+  const net = require('net');
+  const started = Date.now();
+  return new Promise(resolve => {
+    const socket = net.createConnection({ host: server.host, port: server.port });
+    let settled = false;
+    const finish = result => {
+      if (settled) return;
+      settled = true;
+      socket.destroy();
+      resolve({ ...result, host: server.host, port: server.port, srvResolved: !!server.srvResolved });
+    };
+    socket.setTimeout(4500);
+    socket.once('connect', () => finish({ online: true, latency: Date.now() - started, label: 'Порт доступен' }));
+    socket.once('timeout', () => finish({ online: false, latency: null, label: 'Тайм-аут' }));
+    socket.once('error', error => finish({ online: false, latency: null, label: error.code === 'ECONNREFUSED' ? 'Сервер не принимает соединения' : 'Недоступен' }));
+  });
+});
 ipcMain.handle('server-copy-address', async (_event, input) => {
   const server = normalizeServer(input || {});
   const address = server.port === 25565 ? server.host : server.host + ':' + server.port;
