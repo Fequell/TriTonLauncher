@@ -76,3 +76,17 @@ main.friends-open> :not(#friendsView){display:none!important}
 .friendItem button.accept{background:#55277a;border-color:#a76ad3;color:white}
 .friendEmpty{font-size:12px;color:#9e8bad;margin:5px 0}
 @media(max-width:900px){.friendsColumns{grid-template-columns:1fr}.friendSearch .play{flex-basis:145px}}
+
+/* Dedicated multiplayer browser */
+main.servers-open> :not(#serverBrowserView){display:none!important}
+.serverBrowserView{min-height:calc(100vh - 44px);padding:10px 2px 24px}
+.serverBrowserView[hidden]{display:none!important}
+.serverSearch{display:flex;align-items:center;gap:14px;margin:0 0 16px}
+.serverSearch input{flex:1;min-width:0;height:42px;background:#0d0a14;border:1px solid #49345c;border-radius:8px;color:#fff;padding:0 12px}
+.serverSearch span{font-size:11px;color:#9e8bad;white-space:nowrap}
+.serverCheck{display:block;font-size:10px;color:#9e8bad;margin-top:4px}
+.serverCheck.isOnline{color:#69d99b}
+.serverCheck.isOffline{color:#e39a9a}
+.serverRow .serverInfo{flex:1}
+.serverRow button:disabled{opacity:.55;cursor:wait}
+@media(max-width:900px){.serverRow{flex-wrap:wrap}.serverRow .serverInfo{flex-basis:calc(100% - 55px)}}
