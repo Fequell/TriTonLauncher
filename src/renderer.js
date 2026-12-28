@@ -132,7 +132,7 @@ async function loadFriends(){
 }
 $('copyFriendId').onclick=async()=>{
  const id=$('myFriendId').textContent;
- if(!/^\\d{8}$/.test(id)){ $('friendsStatus').textContent='Сначала войди в аккаунт и загрузи свой ID.';return; }
+ if(!/^\d{8}$/.test(id)){ $('friendsStatus').textContent='Сначала войди в аккаунт и загрузи свой ID.';return; }
  try{await navigator.clipboard.writeText(id);$('friendsStatus').textContent='Твой ID скопирован.';}
  catch{$('friendsStatus').textContent='Не удалось скопировать. Выдели ID мышью и нажми Ctrl+C.';}
 };
