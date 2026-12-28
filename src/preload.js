@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('winter', {
   servers: () => ipcRenderer.invoke('server-list'),
   addServer: data => ipcRenderer.invoke('server-add', data),
   removeServer: id => ipcRenderer.invoke('server-remove', id),
+  copyServerAddress: server => ipcRenderer.invoke('server-copy-address', server),
   installer: () => ipcRenderer.invoke('run-installer'),
   refresh: () => ipcRenderer.invoke('refresh'),
   folder: () => ipcRenderer.invoke('open-folder'),
