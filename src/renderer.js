@@ -2,6 +2,8 @@ const $=id=>document.getElementById(id);
 function status(s){$('status').textContent=s}
 function log(s){$('log').textContent=String(s).slice(-700)}
 const catalog = [
+ {id:'1.21.11', label:'Minecraft 1.21.11 — Vanilla (ReallyWorld)', base:'1.21.11', kind:'vanilla'},
+ {id:'1.21.4', label:'Minecraft 1.21.4 — Vanilla (FunTime)', base:'1.21.4', kind:'vanilla'},
  {id:'1.16.5', label:'Minecraft 1.16.5 — Vanilla', base:'1.16.5', kind:'vanilla'},
  {id:'1.16.5-forge', label:'Minecraft 1.16.5 — Forge', base:'1.16.5', kind:'forge'},
  {id:'1.16.5-optifine', label:'Minecraft 1.16.5 — OptiFine', base:'1.16.5', kind:'optifine'},
