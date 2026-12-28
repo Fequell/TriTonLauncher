@@ -99,17 +99,17 @@ async function updateAccountState(){
   const s=await window.winter.accountState();
   $('accountConfigHint').textContent = !s.configured ? 'Нужен проект Supabase. Файл настроек: '+s.configPath : '';
   if(s.user){
-    $('accountStatus').textContent='Вход в аккаунт выполнен!';
+    $('accountSignedInStatus').textContent='Вход в аккаунт выполнен!';
     $('accountCurrentEmail').textContent=accountEmailVisible?s.user.email:maskEmail(s.user.email);
     $('accountEmailToggle').textContent=accountEmailVisible?'Скрыть':'Показать';
     $('accountLogout').hidden=false;
     showAccountScreen('signedIn');
   } else {
-    $('accountStatus').textContent='Ты не вошёл в аккаунт TriTon.';
+    $('accountAuthStatus').textContent='Ты не вошёл в аккаунт TriTon.';
     $('accountLogout').hidden=true;
     showAccountScreen('auth');
   }
- } catch(e){ $('accountStatus').textContent=e.message; }
+ } catch(e){ $('accountAuthStatus').textContent=e.message; }
 }
 $('account').onclick=()=>{showAccountPanel();updateAccountState()};
 $('accountClose').onclick=hideAccountPanel;
@@ -161,7 +161,7 @@ $('accountPasswordSave').onclick=async()=>{
   $('accountRepeatPassword').value='';
   $('accountPasswordStatus').textContent='Пароль успешно изменён!';
   showAccountScreen('signedIn');
-  $('accountStatus').textContent='Вход в аккаунт выполнен! Пароль изменён.';
+  $('accountSignedInStatus').textContent='Вход в аккаунт выполнен! Пароль изменён.';
  }catch(e){$('accountPasswordStatus').textContent=e.message;}
  finally{$('accountPasswordSave').disabled=false;}
 };
