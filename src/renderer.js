@@ -42,19 +42,21 @@ async function refresh(){
  try{const s=await window.winter.state();window.winterState=s;$('latest').textContent=s.latest;$('progress').textContent='';$('username').value=s.username||'WinterPlayer';setProfiles(s.installed);status('Папка игры: '+s.gameRoot)}
  catch(e){status('Ошибка чтения папки игры');log(e.message)}
 }
-$('play').onclick=async()=>{
+async function launchSelectedGame(server=null){
  try{
   clearTimeout(usernameSaveTimer);
   const saved=await window.winter.saveUsername($('username').value);
   $('username').value=saved.username;
   const p=selectedProfile();
-  if(p.kind!=='vanilla') throw new Error('Forge/OptiFine пока нельзя установить автоматически в этой сборке. Используй официальный .jar установщик, затем обнови список профилей.');
-  status('Запуск и проверка файлов Minecraft...');
+  if(p.kind!=='vanilla') throw new Error('Для прямого подключения выбери Vanilla-профиль. Forge/OptiFine в этой сборке автоматически не устанавливаются.');
+  status(server?'Запуск Minecraft и подключение к '+server.name+'...':'Запуск и проверка файлов Minecraft...');
   $('progress').textContent='Подготовка';
-  const r=await window.winter.launch({username:$('username').value,profile:p.id,baseVersion:p.base,kind:p.kind,ram:$('ram').value});
-  status('Minecraft запущен');$('progress').textContent=r.pid?'PID '+r.pid:'';log('Создан процесс Minecraft.');
+  const r=await window.winter.launch({username:$('username').value,profile:p.id,baseVersion:p.base,kind:p.kind,ram:$('ram').value,...(server?{server}:{})});
+  status(server?'Minecraft запущен. Подключение к '+server.host+':'+server.port:'Minecraft запущен');
+  $('progress').textContent=r.pid?'PID '+r.pid:'';log(server?'Minecraft запущен с адресом сервера '+server.host+':'+server.port+'.':'Создан процесс Minecraft.');
  }catch(e){status('Ошибка запуска');$('progress').textContent='';log(e.message)}
-};
+}
+$('play').onclick=()=>launchSelectedGame();
 $('installer').onclick=async()=>{try{const r=await window.winter.installer();status(r.canceled?'Отменено':r.message||'Установщик запущен');}catch(e){status('Не удалось открыть установщик');log(e.message)}};
 $('refresh').onclick=async()=>{const v=await window.winter.refresh();setProfiles(v);status('Список профилей обновлён')};
 $('openfolder').onclick=()=>window.winter.folder();
@@ -63,6 +65,46 @@ $('settings').onclick=()=>status('Настройки: ник, RAM и папка 
 $('profiles').onclick=()=>status('Профили загружаются из папки versions.');
 $('mods').onclick=async()=>{try{const result=await window.winter.modsFolder();status('Открыта папка модов: '+result.path)}catch(e){status('Не удалось открыть папку модов');log(e.message)}};
 $('friends').onclick=()=>status('Раздел «Друзья» добавлен. Система друзей пока не подключена.');
+
+$('serversNav').onclick=()=>{
+ $('serversPanel').scrollIntoView({behavior:'smooth',block:'start'});
+ status('Управление серверами');
+};
+function renderServers(items){
+ const list=$('serversList');
+ list.innerHTML='';
+ if(!items.length){const empty=document.createElement('p');empty.className='serversEmpty';empty.textContent='Серверов пока нет. Добавь первый сервер выше.';list.appendChild(empty);return;}
+ for(const server of items){
+  const row=document.createElement('div');row.className='serverRow';
+  const mark=document.createElement('div');mark.className='serverMark';mark.textContent='◎';
+  const info=document.createElement('div');info.className='serverInfo';
+  const name=document.createElement('strong');name.textContent=server.name;
+  const address=document.createElement('small');address.textContent=server.host+':'+server.port;
+  info.append(name,address);
+  const connect=document.createElement('button');connect.className='serverConnect';connect.textContent='Подключиться';
+  connect.onclick=()=>launchSelectedGame(server);
+  const remove=document.createElement('button');remove.className='serverRemove';remove.textContent='Удалить';
+  remove.onclick=async()=>{try{await window.winter.removeServer(server.id);await loadServers();status('Сервер удалён');}catch(e){status('Не удалось удалить сервер');log(e.message)}};
+  row.append(mark,info,connect,remove);list.appendChild(row);
+ }
+}
+async function loadServers(){
+ try{renderServers(await window.winter.servers());}
+ catch(e){$('serversList').textContent='Не удалось загрузить список серверов.';log(e.message)}
+}
+$('serverForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const data={name:$('serverName').value,host:$('serverHost').value,port:$('serverPort').value};
+ try{
+  $('serverForm').querySelector('button[type="submit"]').disabled=true;
+  await window.winter.addServer(data);
+  $('serverName').value='';$('serverHost').value='';$('serverPort').value='25565';
+  await loadServers();status('Сервер добавлен');
+ }catch(e){status('Не удалось добавить сервер');log(e.message);}
+ finally{$('serverForm').querySelector('button[type="submit"]').disabled=false;}
+});
+loadServers();
+
 
 window.winter.onProgress(p=>{$('progress').textContent=p?.type||p?.task||'Загрузка файлов...'});
 window.winter.onLog(log);window.winter.onClosed(c=>{status('Игра закрыта (код '+c+')');$('progress').textContent=''});
