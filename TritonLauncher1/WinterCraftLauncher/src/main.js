@@ -118,6 +118,43 @@ ipcMain.handle('account-login', async (_event, data) => {
   writeAuthSession({ ...result, expires_at: Date.now() + (Number(result.expires_in || 3600) * 1000) });
   return { ok: true, user: { email: result.user.email } };
 });
+ipcMain.handle('account-change-password', async (_event, data) => {
+  const currentPassword = String(data.currentPassword || '');
+  const newPassword = String(data.newPassword || '');
+  if (!currentPassword || !newPassword) throw new Error('Заполни все поля пароля.');
+  if (newPassword.length < 8) throw new Error('Новый пароль должен содержать не менее 8 символов.');
+
+  await currentAuthUser();
+  const savedSession = readAuthSession();
+  const email = String(savedSession?.user?.email || '').trim().toLowerCase();
+  if (!email || !savedSession?.access_token) throw new Error('Сначала войди в аккаунт TriTon.');
+
+  // Verify the current password with Supabase before allowing a password change.
+  const verified = await supabaseRequest('token?grant_type=password', { email, password: currentPassword });
+  if (!verified.access_token) throw new Error('Не удалось проверить текущий пароль.');
+
+  const config = readAuthConfig();
+  const response = await fetch(config.url.replace(/\\/$/, '') + '/auth/v1/user', {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: config.anonKey,
+      Authorization: 'Bearer ' + verified.access_token
+    },
+    body: JSON.stringify({ password: newPassword })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.msg || result.message || result.error_description || result.error || 'Не удалось изменить пароль (' + response.status + ').');
+
+  writeAuthSession({
+    ...savedSession,
+    access_token: verified.access_token,
+    refresh_token: verified.refresh_token || savedSession.refresh_token,
+    user: result,
+    expires_at: Date.now() + (Number(verified.expires_in || 3600) * 1000)
+  });
+  return { ok: true };
+});
 ipcMain.handle('account-logout', async () => {
   const session = readAuthSession();
   if (session?.access_token && authConfigReady()) {
