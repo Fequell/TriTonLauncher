@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('winter', {
   accountRegister: data => ipcRenderer.invoke('account-register', data),
   accountLogin: data => ipcRenderer.invoke('account-login', data),
   accountLogout: () => ipcRenderer.invoke('account-logout'),
+  accountChangePassword: data => ipcRenderer.invoke('account-change-password', data),
   saveUsername: value => ipcRenderer.invoke('save-username', value),
   launch: data => ipcRenderer.invoke('launch-game', data),
   installer: () => ipcRenderer.invoke('run-installer'),
