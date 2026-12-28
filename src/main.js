@@ -122,7 +122,14 @@ ipcMain.handle('account-register', async (_event, data) => {
   if (password.length < 8) throw new Error('Пароль должен содержать не менее 8 символов.');
   const result = await supabaseRequest('signup', { email, password });
   if (result.access_token && result.user) writeAuthSession({ ...result, expires_at: Date.now() + (Number(result.expires_in || 3600) * 1000) });
-  return { ok: true, needsEmailConfirmation: !result.access_token, message: result.access_token ? 'Аккаунт создан. Ты вошёл в TriTon.' : 'Проверь почту и подтверди регистрацию, затем войди.' , user: result.user ? { email: result.user.email } : null };
+  let friendId = null;
+  if (result.access_token && result.user) {
+    try {
+      const profile = await supabaseRpc('triton_my_profile');
+      friendId = Array.isArray(profile) ? profile[0]?.friend_id || null : profile?.friend_id || null;
+    } catch {}
+  }
+  return { ok: true, needsEmailConfirmation: !result.access_token, friendId, message: result.access_token ? 'Аккаунт создан. Ты вошёл в TriTon.' : 'Проверь почту и подтверди регистрацию, затем войди.' , user: result.user ? { email: result.user.email } : null };
 });
 ipcMain.handle('account-login', async (_event, data) => {
   const email = String(data.email || '').trim().toLowerCase();
