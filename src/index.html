@@ -20,7 +20,14 @@
   <div class="serversList" id="serversList"><p class="serversEmpty">Загрузка списка серверов...</p></div>
   <p class="serversNote">Лаунчер использует offline-профиль: подключение сработает только к серверам, которые разрешают Offline Mode. Для LAN укажи локальный IP компьютера-хоста и порт из Minecraft; оба устройства должны быть в одной локальной сети.</p>
 </section>
-<div class="log" id="log"></div></main>
+<div class="log" id="log"></div>
+<section class="friendsView" id="friendsView" hidden>
+  <div class="friendsTop"><div><small>TRITON SOCIAL</small><h2>Друзья</h2><p>Находи друзей и общайся в TriTon Launcher.</p></div><button class="ghost" id="friendsBack">← На главную</button></div>
+  <div class="panel friendsProfile"><div><small>ТВОЙ УНИКАЛЬНЫЙ ID</small><h3 id="myFriendId">Загрузка...</h3><p id="myFriendName">Профиль TriTon</p></div><button class="secondary" id="copyFriendId">Копировать ID</button></div>
+  <div class="panel"><div class="sectionHead"><div><small>ПОИСК</small><h2>Добавить друга</h2></div></div><form id="friendSearchForm" class="friendSearch"><input id="friendIdInput" inputmode="numeric" maxlength="8" placeholder="Введи 8-значный ID друга" required><button class="play" type="submit">Найти игрока</button></form><div id="friendSearchResult" class="friendMessage">Введи ID игрока, чтобы найти его.</div></div>
+  <div class="friendsColumns"><div class="panel"><div class="sectionHead"><div><small>ЗАЯВКИ</small><h2>Заявки в друзья</h2></div></div><div id="friendRequests" class="friendItems"><p class="serversEmpty">Загрузка...</p></div></div><div class="panel"><div class="sectionHead"><div><small>ТВОЁ ОКРУЖЕНИЕ</small><h2>Мои друзья</h2></div></div><div id="friendsList" class="friendItems"><p class="serversEmpty">Загрузка...</p></div></div></div>
+  <p class="friendsStatus" id="friendsStatus">Войди в аккаунт TriTon, чтобы пользоваться друзьями.</p>
+</section></main>
 <div class="accountOverlay" id="accountPanel" aria-hidden="true"><section class="accountCard">
 <button class="accountClose" id="accountClose">×</button><div class="tag">TRITON ACCOUNT</div><h2>Аккаунт TriTon</h2>
 <p class="accountHint" id="accountConfigHint"></p>
