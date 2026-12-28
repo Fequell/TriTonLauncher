@@ -56,10 +56,10 @@ async function launchSelectedGame(server=null){
    const copied=await window.winter.copyServerAddress(server);
    copiedAddress=copied.address;
   }
-  const r=await window.winter.launch({username:$('username').value,profile:p.id,baseVersion:p.base,kind:p.kind,ram:$('ram').value});
-  status(server?'Minecraft запущен. Адрес '+copiedAddress+' скопирован — открой «Сетевая игра» → «Добавить сервер».':'Minecraft запущен');
+  const r=await window.winter.launch({username:$('username').value,profile:p.id,baseVersion:p.base,kind:p.kind,ram:$('ram').value,server:server?{name:server.name,host:server.host,port:server.port}:null});
+  status(server?'Minecraft запущен. Подключение к '+server.name+' выполняется.':'Minecraft запущен');
   $('progress').textContent=r.pid?'PID '+r.pid:'';
-  log(server?'Адрес '+copiedAddress+' скопирован. В Minecraft открой «Сетевая игра» → «Добавить сервер» и вставь адрес (Ctrl+V).':'Создан процесс Minecraft.');
+  log(server?'Передан адрес сервера '+copiedAddress+'. Если сервер разрешает офлайн-вход, Minecraft подключится автоматически.':'Создан процесс Minecraft.');
  }catch(e){status('Ошибка запуска');$('progress').textContent='';log(e.message)}
 }
 $('play').onclick=()=>launchSelectedGame();
