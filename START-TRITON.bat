@@ -20,14 +20,27 @@ if not exist "%ELECTRON_EXE%" (
   npm --version >> "%LOG%" 2>&1
 
   if not exist "%RUNTIME_DIR%" mkdir "%RUNTIME_DIR%"
+  if not exist "%RUNTIME_DIR%\package.json" (
+    > "%RUNTIME_DIR%\package.json" echo {"private":true,"name":"triton-runtime","version":"1.0.0"}
+  )
+
   echo Installing TriTon Launcher components...
-  echo === Installing Electron and Minecraft library in isolated runtime === >> "%LOG%"
-  call npm install --prefix "%RUNTIME_DIR%" --no-save --no-package-lock --no-audit --no-fund electron@45.0.0 minecraft-launcher-core@3.18.2 >> "%LOG%" 2>&1
-  if errorlevel 1 exit /b 20
+  echo === Installing Electron and Minecraft library in runtime folder === >> "%LOG%"
+  pushd "%RUNTIME_DIR%"
+  call npm install --no-save --no-package-lock --no-audit --no-fund electron@45.0.0 minecraft-launcher-core@3.18.2 >> "%LOG%" 2>&1
+  set "INSTALL_CODE=%ERRORLEVEL%"
+  popd
+  if not "%INSTALL_CODE%"=="0" exit /b 20
 )
 
-if not exist "%ELECTRON_EXE%" exit /b 21
-if not exist "%RUNTIME_DIR%\node_modules\minecraft-launcher-core" exit /b 22
+if not exist "%ELECTRON_EXE%" (
+  echo Electron executable was not found: "%ELECTRON_EXE%" >> "%LOG%"
+  exit /b 21
+)
+if not exist "%RUNTIME_DIR%\node_modules\minecraft-launcher-core" (
+  echo Minecraft library was not found in runtime node_modules. >> "%LOG%"
+  exit /b 22
+)
 
 echo Starting TriTon Launcher...
 set "NODE_PATH=%RUNTIME_DIR%\node_modules"
