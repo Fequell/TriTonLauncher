@@ -31,9 +31,9 @@ if errorlevel 1 (
   exit /b 1
 )
 
-if not exist "node_modules\electron\dist\electron.exe" (
+if not exist "%APP_DIR%node_modules\electron\dist\electron.exe" (
   echo Installing launcher components for the first run...
-  call npm install --include=dev --dry-run=false --no-audit --no-fund
+  call npm install
   if errorlevel 1 (
     echo [ERROR] Dependency installation failed.
     pause
@@ -41,17 +41,11 @@ if not exist "node_modules\electron\dist\electron.exe" (
   )
 )
 
-if not exist "node_modules\electron\dist\electron.exe" (
+if not exist "%APP_DIR%node_modules\electron\dist\electron.exe" (
   echo [ERROR] Electron was not installed correctly.
   pause
   exit /b 1
 )
 
-echo Starting TriTon Launcher...
-call npm start
-if errorlevel 1 (
-  echo.
-  echo [ERROR] TriTon Launcher exited with an error.
-  pause
-)
+start "" /D "%APP_DIR%" "%APP_DIR%node_modules\electron\dist\electron.exe" .
 endlocal
