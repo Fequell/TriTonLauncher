@@ -161,7 +161,7 @@ $('accountPasswordSave').onclick=async()=>{
   $('accountRepeatPassword').value='';
   $('accountPasswordStatus').textContent='Пароль успешно изменён!';
   showAccountScreen('signedIn');
-  $('accountSignedInStatus').textContent='Вход в аккаунт выполнен! Пароль изменён.';
+  $('accountSignedInStatus').textContent='Вход в аккаунт выполнен!';
  }catch(e){$('accountPasswordStatus').textContent=e.message;}
  finally{$('accountPasswordSave').disabled=false;}
 };
