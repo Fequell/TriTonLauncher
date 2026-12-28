@@ -4,6 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
+const dns = require('dns').promises;
 const { Client } = require('minecraft-launcher-core');
 
 let win;
@@ -275,6 +276,28 @@ ipcMain.handle('save-username', async (_event, value) => {
   return { ok: true, username: username || 'WinterPlayer' };
 });
 
+async function resolveMinecraftServer(server) {
+  // Resolve Java Edition SRV records for domains using the default port.
+  if (!server || server.port !== 25565 || require('net').isIP(server.host) || server.host === 'localhost') return server;
+  let timer;
+  try {
+    const records = await Promise.race([
+      dns.resolveSrv('_minecraft._tcp.' + server.host),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('SRV lookup timeout')), 3500); })
+    ]);
+    const valid = records
+      .filter(record => record && record.name && Number.isInteger(record.port) && record.port > 0 && record.port <= 65535)
+      .sort((a, b) => a.priority - b.priority || b.weight - a.weight);
+    if (!valid.length) return server;
+    const selected = valid[0];
+    return { ...server, host: selected.name.replace(/\.$/, ''), port: selected.port, srvResolved: true };
+  } catch {
+    return server;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 function offlineAuth(name) {
   const uuid = offlineUuid(name);
   return { access_token:'0', client_token:uuid, uuid, name, user_properties:'{}',
@@ -296,6 +319,10 @@ ipcMain.handle('launch-game', async (event, data) => {
   let server = null;
   if (data.server) {
     server = normalizeServer({ name: data.server.name || 'Server', host: data.server.host, port: data.server.port });
+    server = await resolveMinecraftServer(server);
+    win?.webContents.send('log', server.srvResolved
+      ? 'Найден DNS SRV адрес сервера: ' + server.host + ':' + server.port
+      : 'Подключение к адресу сервера: ' + server.host + ':' + server.port);
   }
   const launcher = new Client();
   const opts = {
