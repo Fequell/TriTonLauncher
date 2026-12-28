@@ -47,7 +47,7 @@ function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
 async function supabaseRequest(pathname, body, accessToken) {
   if (!authConfigReady()) throw new Error('Сначала настрой Supabase: открой файл auth-config.json в папке данных TriTonLauncher.');
   const config = readAuthConfig();
-  const response = await fetch(config.url.replace(/\/$/, '') + '/auth/v1/' + pathname, {
+  const response = await fetchWithTimeout(config.url.replace(/\/$/, '') + '/auth/v1/' + pathname, {
     method: 'POST', headers: { 'Content-Type': 'application/json', apikey: config.anonKey, ...(accessToken ? { Authorization: 'Bearer ' + accessToken } : {}) },
     body: JSON.stringify(body || {})
   });
@@ -60,7 +60,7 @@ async function supabaseRpc(functionName, args = {}) {
   const session = readAuthSession();
   if (!session?.access_token) throw new Error('Сначала войди в аккаунт TriTon.');
   const config = readAuthConfig();
-  const response = await fetch(config.url.replace(/\/$/, '') + '/rest/v1/rpc/' + encodeURIComponent(functionName), {
+  const response = await fetchWithTimeout(config.url.replace(/\/$/, '') + '/rest/v1/rpc/' + encodeURIComponent(functionName), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: config.anonKey, Authorization: 'Bearer ' + session.access_token },
     body: JSON.stringify(args)
@@ -189,7 +189,7 @@ ipcMain.handle('account-change-password', async (_event, data) => {
   if (!verified.access_token) throw new Error('Не удалось проверить текущий пароль.');
 
   const config = readAuthConfig();
-  const response = await fetch(config.url.replace(/\/$/, '') + '/auth/v1/user', {
+  const response = await fetchWithTimeout(config.url.replace(/\/$/, '') + '/auth/v1/user', {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
