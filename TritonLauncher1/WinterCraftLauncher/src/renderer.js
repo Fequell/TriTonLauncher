@@ -80,19 +80,46 @@ refresh();
 // TriTon account panel: credentials stay in the main process.
 function showAccountPanel(){ $('accountPanel').classList.add('visible'); $('accountPanel').setAttribute('aria-hidden','false'); }
 function hideAccountPanel(){ $('accountPanel').classList.remove('visible'); $('accountPanel').setAttribute('aria-hidden','true'); }
+function showAccountScreen(screen){
+  $('accountSignedIn').hidden = screen !== 'signedIn';
+  $('accountAuthForm').hidden = screen !== 'auth';
+  $('accountPasswordView').hidden = screen !== 'password';
+}
+function maskEmail(email){
+  const value=String(email||'');
+  const at=value.indexOf('@');
+  if(at<1) return '••••••';
+  const name=value.slice(0,at), domain=value.slice(at+1);
+  const visible=name.length>2?name.slice(0,1)+'•••'+name.slice(-1):name.slice(0,1)+'•';
+  return visible+'@'+domain.replace(/^[^.]+/, part => part.length>2?part.slice(0,1)+'•••':part.slice(0,1)+'•');
+}
+let accountEmailVisible=false;
 async function updateAccountState(){
  try {
   const s=await window.winter.accountState();
-  $('accountStatus').textContent = !s.configured ? 'Сервис аккаунтов ещё не настроен.' : s.user ? 'Вход выполнен: '+s.user.email : 'Ты не вошёл в аккаунт TriTon.';
   $('accountConfigHint').textContent = !s.configured ? 'Нужен проект Supabase. Файл настроек: '+s.configPath : '';
-  $('accountLogout').hidden = !s.user;
-  $('accountSubmit').hidden = !!s.user;
-  $('accountEmail').disabled = !!s.user; $('accountPassword').disabled = !!s.user;
+  if(s.user){
+    $('accountStatus').textContent='Вход в аккаунт выполнен!';
+    $('accountCurrentEmail').textContent=accountEmailVisible?s.user.email:maskEmail(s.user.email);
+    $('accountEmailToggle').textContent=accountEmailVisible?'Скрыть':'Показать';
+    $('accountLogout').hidden=false;
+    showAccountScreen('signedIn');
+  } else {
+    $('accountStatus').textContent='Ты не вошёл в аккаунт TriTon.';
+    $('accountLogout').hidden=true;
+    showAccountScreen('auth');
+  }
  } catch(e){ $('accountStatus').textContent=e.message; }
 }
 $('account').onclick=()=>{showAccountPanel();updateAccountState()};
 $('accountClose').onclick=hideAccountPanel;
-$('accountMode').onclick=()=>{const reg=$('accountMode').dataset.mode!=='register';$('accountMode').dataset.mode=reg?'register':'login';$('accountMode').textContent=reg?'Уже есть аккаунт? Войти':'Нет аккаунта? Зарегистрироваться';$('accountSubmit').textContent=reg?'Зарегистрироваться':'Войти';$('accountPassword').autocomplete=reg?'new-password':'current-password';};
+$('accountMode').onclick=()=>{
+ const reg=$('accountMode').dataset.mode!=='register';
+ $('accountMode').dataset.mode=reg?'register':'login';
+ $('accountMode').textContent=reg?'Уже есть аккаунт? Войти':'Нет аккаунта? Зарегистрироваться';
+ $('accountSubmit').textContent=reg?'Зарегистрироваться':'Войти';
+ $('accountPassword').autocomplete=reg?'new-password':'current-password';
+};
 $('accountSubmit').onclick=async()=>{
  const email=$('accountEmail').value.trim(), password=$('accountPassword').value;
  try {
@@ -102,12 +129,44 @@ $('accountSubmit').onclick=async()=>{
    $('accountStatus').textContent=result.message;
    if(result.user){$('accountEmail').value=result.user.email;$('accountPassword').value='';}
   } else {
-   const result=await window.winter.accountLogin({email,password});
-   $('accountPassword').value='';$('accountStatus').textContent='Вход выполнен: '+result.user.email;
-   await updateAccountState();hideAccountPanel();status('Аккаунт TriTon подключён');
+   await window.winter.accountLogin({email,password});
+   $('accountPassword').value='';
+   accountEmailVisible=false;
+   await updateAccountState();
   }
  } catch(e){$('accountStatus').textContent=e.message;}
  finally{$('accountSubmit').disabled=false;}
 };
-$('accountLogout').onclick=async()=>{try{await window.winter.accountLogout();await updateAccountState();status('Выход из аккаунта выполнен');}catch(e){$('accountStatus').textContent=e.message;}};
+$('accountEmailToggle').onclick=()=>{accountEmailVisible=!accountEmailVisible;updateAccountState();};
+$('accountChangePasswordOpen').onclick=()=>{
+ $('accountPasswordStatus').textContent='';
+ $('accountCurrentPassword').value='';
+ $('accountNewPassword').value='';
+ $('accountRepeatPassword').value='';
+ showAccountScreen('password');
+};
+$('accountPasswordBack').onclick=()=>showAccountScreen('signedIn');
+$('accountPasswordSave').onclick=async()=>{
+ const currentPassword=$('accountCurrentPassword').value;
+ const newPassword=$('accountNewPassword').value;
+ const repeatPassword=$('accountRepeatPassword').value;
+ if(!currentPassword||!newPassword||!repeatPassword){$('accountPasswordStatus').textContent='Заполни все три поля.';return;}
+ if(newPassword.length<8){$('accountPasswordStatus').textContent='Новый пароль должен содержать не менее 8 символов.';return;}
+ if(newPassword!==repeatPassword){$('accountPasswordStatus').textContent='Новые пароли не совпадают.';return;}
+ try{
+  $('accountPasswordSave').disabled=true;
+  await window.winter.accountChangePassword({currentPassword,newPassword});
+  $('accountCurrentPassword').value='';
+  $('accountNewPassword').value='';
+  $('accountRepeatPassword').value='';
+  $('accountPasswordStatus').textContent='Пароль успешно изменён!';
+  showAccountScreen('signedIn');
+  $('accountStatus').textContent='Вход в аккаунт выполнен! Пароль изменён.';
+ }catch(e){$('accountPasswordStatus').textContent=e.message;}
+ finally{$('accountPasswordSave').disabled=false;}
+};
+$('accountLogout').onclick=async()=>{
+ try{await window.winter.accountLogout();accountEmailVisible=false;await updateAccountState();status('Выход из аккаунта выполнен');}
+ catch(e){$('accountStatus').textContent=e.message;}
+};
 updateAccountState();
