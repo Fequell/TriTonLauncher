@@ -41,7 +41,7 @@ function writeAuthSession(session) {
 async function supabaseRequest(pathname, body, accessToken) {
   if (!authConfigReady()) throw new Error('Сначала настрой Supabase: открой файл auth-config.json в папке данных TriTonLauncher.');
   const config = readAuthConfig();
-  const response = await fetch(config.url.replace(/\\/$/, '') + '/auth/v1/' + pathname, {
+  const response = await fetch(config.url.replace(/\/$/, '') + '/auth/v1/' + pathname, {
     method: 'POST', headers: { 'Content-Type': 'application/json', apikey: config.anonKey, ...(accessToken ? { Authorization: 'Bearer ' + accessToken } : {}) },
     body: JSON.stringify(body || {})
   });
