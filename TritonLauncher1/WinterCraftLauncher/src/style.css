@@ -14,3 +14,12 @@
 
 
 .accountOverlay{position:fixed;inset:0;background:#05030bdc;display:none;align-items:center;justify-content:center;z-index:20;padding:24px}.accountOverlay.visible{display:flex}.accountCard{position:relative;width:min(440px,100%);background:linear-gradient(145deg,#21142f,#100b19);border:1px solid #704b8e;border-radius:18px;padding:30px;box-shadow:0 20px 80px #000b}.accountCard h2{margin:8px 0 12px;font-size:26px}.accountCard p{color:#c6b5d5;line-height:1.5}.accountCard label{display:block;color:#b49acb;font-size:10px;letter-spacing:1.5px;margin:16px 0 7px}.accountCard input{width:100%;height:44px;background:#0d0a14;border:1px solid #49345c;border-radius:8px;color:#fff;padding:0 12px}.accountClose{position:absolute;right:16px;top:12px;background:none;border:0;color:#d9c8e8;font-size:26px;cursor:pointer}.accountAction{width:100%;margin-top:20px}.accountMode{display:block;margin:14px auto;background:none;border:0;color:#c794f2;cursor:pointer}.accountCard small,.accountHint{display:block;color:#9788a5;font-size:11px;line-height:1.5;margin-top:14px}.accountCard button:disabled{opacity:.55;cursor:wait}
+
+.accountCard [hidden]{display:none!important}
+.accountSuccess{font-size:16px;color:#e8d8ff!important;font-weight:600;margin:18px 0}
+.emailReveal{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;background:#0d0a14;border:1px solid #49345c;border-radius:8px;padding:5px 7px 5px 12px;color:#f4eaff;font-size:14px}
+.emailReveal span{overflow-wrap:anywhere}
+.accountWide{width:100%;margin-top:14px}
+.accountSubheading{font-size:17px;font-weight:700;color:#eadbfa!important;margin:12px 0}
+#accountPasswordView .accountAction{font-size:14px;letter-spacing:.5px}
+#accountPasswordStatus{min-height:18px;margin:12px 0 0}
