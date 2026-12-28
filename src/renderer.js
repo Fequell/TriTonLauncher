@@ -66,7 +66,6 @@ $('profiles').onclick=()=>status('Профили загружаются из п�
 $('mods').onclick=async()=>{try{const result=await window.winter.modsFolder();status('Открыта папка модов: '+result.path)}catch(e){status('Не удалось открыть папку модов');log(e.message)}};
 $('friends').onclick=()=>{
  $('friendsView').hidden=false;
- $('main')?.classList.add('friends-open');
  document.querySelector('main').classList.add('friends-open');
  loadFriends();
 };
@@ -255,7 +254,7 @@ $('accountSubmit').onclick=async()=>{
   $('accountSubmit').disabled=true;
   if($('accountMode').dataset.mode==='register'){
    const result=await window.winter.accountRegister({email,password});
-   $('accountAuthStatus').textContent=result.message;
+   $('accountAuthStatus').textContent=result.message+(result.friendId?' Твой ID: '+result.friendId+'. Он также доступен во вкладке «Друзья».':result.needsEmailConfirmation?' После подтверждения почты войди и открой вкладку «Друзья», чтобы увидеть свой ID.':'');
    if(result.user){$('accountEmail').value=result.user.email;$('accountPassword').value='';}
   } else {
    await window.winter.accountLogin({email,password});
