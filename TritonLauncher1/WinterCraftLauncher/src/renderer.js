@@ -126,7 +126,7 @@ $('accountSubmit').onclick=async()=>{
   $('accountSubmit').disabled=true;
   if($('accountMode').dataset.mode==='register'){
    const result=await window.winter.accountRegister({email,password});
-   $('accountStatus').textContent=result.message;
+   $('accountAuthStatus').textContent=result.message;
    if(result.user){$('accountEmail').value=result.user.email;$('accountPassword').value='';}
   } else {
    await window.winter.accountLogin({email,password});
@@ -134,7 +134,7 @@ $('accountSubmit').onclick=async()=>{
    accountEmailVisible=false;
    await updateAccountState();
   }
- } catch(e){$('accountStatus').textContent=e.message;}
+ } catch(e){$('accountAuthStatus').textContent=e.message;}
  finally{$('accountSubmit').disabled=false;}
 };
 $('accountEmailToggle').onclick=()=>{accountEmailVisible=!accountEmailVisible;updateAccountState();};
@@ -167,6 +167,6 @@ $('accountPasswordSave').onclick=async()=>{
 };
 $('accountLogout').onclick=async()=>{
  try{await window.winter.accountLogout();accountEmailVisible=false;await updateAccountState();status('Выход из аккаунта выполнен');}
- catch(e){$('accountStatus').textContent=e.message;}
+ catch(e){$('accountSignedInStatus').textContent=e.message;}
 };
 updateAccountState();
