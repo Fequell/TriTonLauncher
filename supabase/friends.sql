@@ -180,6 +180,14 @@ begin
 end;
 $$;
 
+revoke all on function public.triton_my_profile() from public, anon;
+revoke all on function public.triton_find_user(text) from public, anon;
+revoke all on function public.triton_send_friend_request(text) from public, anon;
+revoke all on function public.triton_friend_requests() from public, anon;
+revoke all on function public.triton_friends() from public, anon;
+revoke all on function public.triton_respond_friend_request(uuid, boolean) from public, anon;
+revoke all on function public.triton_remove_friend(text) from public, anon;
+
 grant execute on function public.triton_my_profile() to authenticated;
 grant execute on function public.triton_find_user(text) to authenticated;
 grant execute on function public.triton_send_friend_request(text) to authenticated;
