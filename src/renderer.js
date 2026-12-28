@@ -158,26 +158,50 @@ $('friendSearchForm').addEventListener('submit',async event=>{
  }catch(e){resultBox.textContent=e.message;}
 });
 $('serversNav').onclick=()=>{
- $('serversPanel').scrollIntoView({behavior:'smooth',block:'start'});
- status('Управление серверами');
+ $('serverBrowserView').hidden=false;
+ document.querySelector('main').classList.add('servers-open');
+ loadServers();
 };
+$('serversBack').onclick=()=>{
+ document.querySelector('main').classList.remove('servers-open');
+ $('serverBrowserView').hidden=true;
+};
+$('serverSearch').addEventListener('input',()=>renderServers(cachedServers));
+$('serversRefresh').onclick=()=>checkAllServers();
+let cachedServers=[];
+const serverChecks=new Map();
 function renderServers(items){
+ cachedServers=items||[];
+ const query=($('serverSearch')?.value||'').trim().toLowerCase();
+ const filtered=cachedServers.filter(s=>(s.name+' '+s.host+':'+s.port).toLowerCase().includes(query));
  const list=$('serversList');
- list.innerHTML='';
- if(!items.length){const empty=document.createElement('p');empty.className='serversEmpty';empty.textContent='Серверов пока нет. Добавь первый сервер выше.';list.appendChild(empty);return;}
- for(const server of items){
+ list.replaceChildren();
+ $('serverCount').textContent=filtered.length+' из '+cachedServers.length+' серверов';
+ if(!filtered.length){const empty=document.createElement('p');empty.className='serversEmpty';empty.textContent=query?'Ничего не найдено.':'Серверов пока нет. Добавь первый сервер выше.';list.appendChild(empty);return;}
+ for(const server of filtered){
   const row=document.createElement('div');row.className='serverRow';
   const mark=document.createElement('div');mark.className='serverMark';mark.textContent='◎';
   const info=document.createElement('div');info.className='serverInfo';
   const name=document.createElement('strong');name.textContent=server.name;
-  const address=document.createElement('small');address.textContent=server.host+':'+server.port;
-  info.append(name,address);
-  const connect=document.createElement('button');connect.className='serverConnect';connect.textContent='Подключиться';
+  const address=document.createElement('small');address.textContent=server.host+(server.port===25565?'':':'+server.port);
+  const check=document.createElement('small');check.className='serverCheck '+(serverChecks.get(server.id)?.online?'isOnline':serverChecks.has(server.id)?'isOffline':'');
+  const result=serverChecks.get(server.id);
+  check.textContent=result?(result.label+(result.latency!==null?' · '+result.latency+' мс':'')):'Статус не проверен';
+  info.append(name,address,check);
+  const ping=document.createElement('button');ping.className='serverRemove';ping.textContent='Проверить';
+  ping.onclick=async()=>{ping.disabled=true;check.textContent='Проверяю...';try{const result=await window.winter.checkServer(server);serverChecks.set(server.id,result);renderServers(cachedServers);}catch(e){check.textContent='Ошибка проверки';}finally{ping.disabled=false;}};
+  const connect=document.createElement('button');connect.className='serverConnect';connect.textContent='Играть';
   connect.onclick=()=>launchSelectedGame(server);
   const remove=document.createElement('button');remove.className='serverRemove';remove.textContent='Удалить';
-  remove.onclick=async()=>{try{await window.winter.removeServer(server.id);await loadServers();status('Сервер удалён');}catch(e){status('Не удалось удалить сервер');log(e.message)}};
-  row.append(mark,info,connect,remove);list.appendChild(row);
+  remove.onclick=async()=>{try{await window.winter.removeServer(server.id);serverChecks.delete(server.id);await loadServers();status('Сервер удалён');}catch(e){status('Не удалось удалить сервер');log(e.message)}};
+  row.append(mark,info,ping,connect,remove);list.appendChild(row);
  }
+}
+async function checkAllServers(){
+ const items=cachedServers.slice();
+ $('serversRefresh').disabled=true;
+ try{await Promise.all(items.map(async server=>{try{serverChecks.set(server.id,await window.winter.checkServer(server));}catch{serverChecks.set(server.id,{online:false,label:'Ошибка проверки',latency:null});}}));renderServers(cachedServers);}
+ finally{$('serversRefresh').disabled=false;}
 }
 async function loadServers(){
  try{renderServers(await window.winter.servers());}
