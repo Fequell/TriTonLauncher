@@ -134,7 +134,7 @@ ipcMain.handle('account-change-password', async (_event, data) => {
   if (!verified.access_token) throw new Error('Не удалось проверить текущий пароль.');
 
   const config = readAuthConfig();
-  const response = await fetch(config.url.replace(/\\/$/, '') + '/auth/v1/user', {
+  const response = await fetch(config.url.replace(/\/$/, '') + '/auth/v1/user', {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
