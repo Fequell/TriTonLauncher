@@ -7,5 +7,9 @@ If Not fso.FileExists(appDir & "\package.json") Then
   MsgBox "package.json was not found. Extract the complete TriTon Launcher folder.", vbCritical, "TriTon Launcher"
   WScript.Quit 1
 End If
-command = "cmd.exe /c cd /d """ & appDir & """ && npm install && npm start"
+If fso.FileExists(appDir & "\node_modules\electron\dist\electron.exe") Then
+  command = "cmd.exe /c cd /d """ & appDir & """ && npm start"
+Else
+  command = "cmd.exe /c cd /d """ & appDir & """ && npm install && npm start"
+End If
 shell.Run command, 0, False
