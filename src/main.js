@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu, safeStorage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, safeStorage, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -259,6 +259,12 @@ ipcMain.handle('server-add', async (_event, input) => {
   }
   saveSettings({ servers: [...servers, server] });
   return server;
+});
+ipcMain.handle('server-copy-address', async (_event, input) => {
+  const server = normalizeServer(input || {});
+  const address = server.port === 25565 ? server.host : server.host + ':' + server.port;
+  clipboard.writeText(address);
+  return { ok: true, address };
 });
 ipcMain.handle('server-remove', async (_event, id) => {
   const settings = readSettings();
