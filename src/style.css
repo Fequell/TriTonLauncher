@@ -23,3 +23,25 @@
 .accountSubheading{font-size:17px;font-weight:700;color:#eadbfa!important;margin:12px 0}
 #accountPasswordView .accountAction{font-size:14px;letter-spacing:.5px}
 #accountPasswordStatus{min-height:18px;margin:12px 0 0}
+
+
+/* Saved multiplayer servers */
+.serversPanel{margin-bottom:28px}
+.serversHint{color:#9e8bad;font-size:11px}
+.serverForm{display:grid;grid-template-columns:1.1fr 1.6fr .7fr auto;align-items:end;gap:12px}
+.serverForm .field input{width:100%;height:43px;background:#0d0a14;border:1px solid #49345c;border-radius:8px;color:#f4eaff;padding:0 12px;outline:none}
+.serverAdd{height:43px;min-width:170px;font-size:12px;letter-spacing:.5px;padding:0 14px}
+.serversList{display:grid;gap:9px;margin-top:18px}
+.serverRow{display:flex;align-items:center;gap:14px;padding:13px 15px;border:1px solid #342444;border-radius:11px;background:#100c18}
+.serverMark{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;background:#2c1940;color:#d4a9ff;font-size:18px}
+.serverInfo{min-width:0;flex:1}
+.serverInfo strong,.serverInfo small{display:block}
+.serverInfo strong{font-size:13px;color:#eee2fa}
+.serverInfo small{font-size:11px;color:#9e8bad;margin-top:4px;overflow-wrap:anywhere}
+.serverConnect,.serverRemove{border-radius:8px;padding:9px 13px;cursor:pointer;font-size:11px}
+.serverConnect{border:1px solid #a76ad3;background:#55277a;color:#fff}
+.serverConnect:hover{background:#7135a0}
+.serverRemove{border:1px solid #49334f;background:#1a1220;color:#bba8c7}
+.serversEmpty{font-size:12px;color:#9e8bad;margin:4px 0}
+.serversNote{font-size:10px;color:#8f7e9f;line-height:1.5;margin:14px 0 0}
+@media(max-width:1150px){.serverForm{grid-template-columns:1fr 1.4fr .7fr}.serverAdd{grid-column:1/-1;width:100%}}
