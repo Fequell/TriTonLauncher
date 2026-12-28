@@ -51,9 +51,15 @@ async function launchSelectedGame(server=null){
   if(p.kind!=='vanilla') throw new Error('Для прямого подключения выбери Vanilla-профиль. Forge/OptiFine в этой сборке автоматически не устанавливаются.');
   status(server?'Запуск Minecraft и подключение к '+server.name+'...':'Запуск и проверка файлов Minecraft...');
   $('progress').textContent='Подготовка';
-  const r=await window.winter.launch({username:$('username').value,profile:p.id,baseVersion:p.base,kind:p.kind,ram:$('ram').value,...(server?{server}:{})});
-  status(server?'Minecraft запущен. Подключение к '+server.host+':'+server.port:'Minecraft запущен');
-  $('progress').textContent=r.pid?'PID '+r.pid:'';log(server?'Minecraft запущен с адресом сервера '+server.host+':'+server.port+'.':'Создан процесс Minecraft.');
+  let copiedAddress='';
+  if(server){
+   const copied=await window.winter.copyServerAddress(server);
+   copiedAddress=copied.address;
+  }
+  const r=await window.winter.launch({username:$('username').value,profile:p.id,baseVersion:p.base,kind:p.kind,ram:$('ram').value});
+  status(server?'Minecraft запущен. Адрес '+copiedAddress+' скопирован — открой «Сетевая игра» → «Добавить сервер».':'Minecraft запущен');
+  $('progress').textContent=r.pid?'PID '+r.pid:'';
+  log(server?'Адрес '+copiedAddress+' скопирован. В Minecraft открой «Сетевая игра» → «Добавить сервер» и вставь адрес (Ctrl+V).':'Создан процесс Minecraft.');
  }catch(e){status('Ошибка запуска');$('progress').textContent='';log(e.message)}
 }
 $('play').onclick=()=>launchSelectedGame();
