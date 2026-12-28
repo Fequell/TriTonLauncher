@@ -25,7 +25,11 @@ function setProfiles(list){
  const sel=$('profile'), old=sel.value; sel.innerHTML='';
  for(const item of catalog){
    const o=document.createElement('option');
-   o.value=item.id;o.textContent=item.label;
+   o.value=item.id;
+   const latestVersion=window.winterState?.latest;
+   o.textContent=item.base==='latest' && latestVersion
+     ? 'Minecraft '+latestVersion+' — '+(item.kind==='vanilla'?'Vanilla':item.kind==='forge'?'Forge':'OptiFine')
+     : item.label;
    const installed = item.kind==='vanilla' && list.includes(item.base==='latest'?(window.winterState?.latest||''):item.base);
    if(item.kind!=='vanilla') o.textContent += ' — установщик нужен';
    else if(installed) o.textContent += ' ✓';
